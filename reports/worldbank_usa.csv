@@ -1,0 +1,49 @@
+,indicator_id,indicator,country,iso3,year,value,decimal
+0,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2025,,1
+1,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2024,2.94952520485207,1
+2,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2023,4.11633838374487,1
+3,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2022,8.00279982052121,1
+4,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2021,4.69785886363742,1
+5,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2020,1.23358439630629,1
+6,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2019,1.8122100752602,1
+7,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2018,2.44258329692816,1
+8,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2017,2.13011000365961,1
+9,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2016,1.26158320570535,1
+10,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2015,0.11862713555245,1
+11,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2014,1.62222297740817,1
+12,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2013,1.46483265562716,1
+13,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2012,2.06933726526066,1
+14,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2011,3.156841568622,1
+15,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",United States,USA,2010,1.6400434423899,1
+16,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2025,,1
+17,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2024,1.96445104495983,1
+18,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2023,1.72560881556285,1
+19,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2022,2.41938343859418,1
+20,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2021,8.62199264587085,1
+21,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2020,-2.91586518634296,1
+22,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2019,1.62245273485399,1
+23,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2018,2.14027799811625,1
+24,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2017,1.92941932554767,1
+25,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2016,1.65277565914302,1
+26,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2015,2.55101740036639,1
+27,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2014,2.01499942521475,1
+28,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2013,0.97715936958889,1
+29,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2012,0.561266239078705,1
+30,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2011,0.898857536575392,1
+31,NE.CON.PRVT.PC.KD.ZG,Households and NPISHs Final consumption expenditure per capita growth (annual %),United States,USA,2010,1.0472935454775,1
+32,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2025,,0
+33,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2024,67.9090728780822,0
+34,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2023,67.7170900098689,0
+35,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2022,67.8958936025688,0
+36,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2021,67.9420180146841,0
+37,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2020,66.5785539848576,0
+38,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2019,67.0267180353261,0
+39,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2018,67.4578520404893,0
+40,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2017,67.7674733692493,0
+41,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2016,67.6783189584552,0
+42,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2015,67.2174103782018,0
+43,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2014,67.4372838286479,0
+44,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2013,67.4631056101225,0
+45,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2012,67.9671674058707,0
+46,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2011,68.5835948976559,0
+47,NE.CON.PRVT.ZS,Households and NPISHs final consumption expenditure (% of GDP),United States,USA,2010,68.1791200208971,0
