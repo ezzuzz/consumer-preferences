@@ -30,7 +30,7 @@ notebooks/coursework.py   тот же ноутбук в формате jupytext
 src/fetch_sources.py      загрузка данных из источников
 src/etl_merge_update.py   сборка и инкрементальное обновление хранилища DuckDB
 src/build_dashboard.py    сборка интерактивного дашборда
-dashboard/dashboard.html  дашборд (11 графиков; эта версия подгружает библиотеку графиков из интернета, офлайн-версия собирается командой python src/build_dashboard.py)
+dashboard/dashboard.html  дашборд (7 разделов: пять паттернов, вклад причин, тексты ФРС; эта версия подгружает библиотеку графиков из интернета, офлайн-версия собирается командой python src/build_dashboard.py)
 reports/                  рисунки, таблица замеров времени, итоговые таблицы
 ```
 
