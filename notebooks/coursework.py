@@ -35,7 +35,25 @@ warnings.filterwarnings("ignore")
 pd.set_option("display.width", 180)
 pd.set_option("display.max_columns", 30)
 
-BASE = Path("..").resolve()
+# Папка проекта. В Colab и при запуске ноутбука отдельно от репозитория данных рядом нет,
+# поэтому репозиторий скачивается с GitHub и недостающие библиотеки ставятся автоматически.
+REPO = "https://github.com/ezzuzz/consumer-preferences"
+def _find_base():
+    for cand in [Path.cwd(), Path.cwd().parent, Path("/content/consumer-preferences")]:
+        if (cand / "data" / "raw" / "census_retail" / "MARTS-mf.zip").exists():
+            return cand.resolve()
+    target = Path("/content/consumer-preferences") if Path("/content").exists() else Path.cwd() / "consumer-preferences"
+    print("Данные не найдены рядом с ноутбуком, скачиваю репозиторий", REPO)
+    os.system(f"git clone -q --depth 1 {REPO} {target}")
+    return target.resolve()
+BASE = _find_base()
+print("Папка проекта:", BASE)
+
+import importlib.util
+_need = {"polars": "polars", "duckdb": "duckdb", "ruptures": "ruptures", "vaderSentiment": "vaderSentiment", "statsmodels": "statsmodels"}
+_miss = [pkg for mod, pkg in _need.items() if importlib.util.find_spec(mod) is None]
+if _miss:
+    print("Устанавливаю:", _miss); os.system(f"{sys.executable} -m pip install -q " + " ".join(_miss))
 RAW, PROC, FIG = BASE / "data" / "raw", BASE / "data" / "processed", BASE / "reports" / "figures"
 PROC.mkdir(parents=True, exist_ok=True); FIG.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(BASE / "src"))
@@ -57,9 +75,10 @@ def bench(stage, method, fn, rows=None, repeat=5):
     print(f"[{stage}] {method}: медиана {np.median(ts):.3f} c из {repeat} запусков")
     return res
 
-def savefig(name):
+def savefig(name, caption=""):
     plt.tight_layout(); plt.savefig(FIG / f"{name}.png", dpi=150); plt.close()
     _display(_Img(filename=str(FIG / f"{name}.png"), width=850))
+    if caption: print(caption)
 
 # %% [markdown]
 # ## 1. Понимание задачи
@@ -381,7 +400,7 @@ im = ax.imshow(dev.T.values, aspect="auto", cmap="RdBu_r", vmin=-2, vmax=2)
 ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS, fontsize=8)
 ax.set_xticks(range(12)); ax.set_xticklabels(["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"])
 plt.colorbar(im, label="отклонение доли от среднегодовой, п.п."); ax.set_title("Сезонный профиль корзины США, 2015–2019")
-savefig("fig01_season_heatmap")
+savefig("fig01_season_heatmap", "Рисунок 2.1 – Годовой ритм: отклонение доли категории от её среднего уровня по месяцам, 2015–2019 гг.")
 
 # %% [markdown]
 # **Выводы по 4.1.** Ритм есть, и он сильный. У 10 категорий из 12 месяц года вместе с трендом объясняет от 87 до 99 % колебаний доли: у одежды 99 %, у интернет-торговли и электроники 97 %, у стройматериалов и продуктов 95 %, у автомобилей 94 %. У мебели 79 %, у автозаправок 71 %: доля бензина зависит и от его цены. Один тренд без сезона объясняет гораздо меньше. Самые заметные пики:
@@ -436,7 +455,7 @@ for (a, b), col in [(("2020-03-01", "2021-06-30"), "red"), (("2021-07-01", "2023
     ax.axvspan(pd.Timestamp(a), pd.Timestamp(b), color=col, alpha=0.12)
 ax.text(pd.Timestamp("2020-04-01"), ax.get_ylim()[1] * 0.97, "пандемия", fontsize=9); ax.text(pd.Timestamp("2021-09-01"), ax.get_ylim()[1] * 0.97, "высокая инфляция", fontsize=9)
 ax.set_ylabel("доля в расходах, % (скользящее среднее 3 мес.)"); ax.legend(fontsize=8); ax.set_title("Как менялась корзина в 2015–2026 годах")
-savefig("fig02_periods")
+savefig("fig02_periods", "Рисунок 2.2 – Доли четырёх категорий в 2015–2026 гг. (скользящее среднее за 3 месяца)")
 
 # %% [markdown]
 # **Выводы по 4.2.** Три алгоритма из четырёх, не зная дат, нашли переломы в марте 2020, июне 2020, июле 2021 и в 2023 году (июнь или октябрь). Скользящее окно видит только локальные изменения и дало менее согласованные даты. PELT отмечает ещё январь 2018 года, для него внешнего события в данных нет.
@@ -497,7 +516,7 @@ for k, (c, notes) in enumerate([("Автомобили и запчасти", NOT
         if pd.Timestamp(d) in r.index: ax[k].annotate(t, (pd.Timestamp(d), r[d]), xytext=off, textcoords="offset points", fontsize=9, arrowprops=dict(arrowstyle="-", color="grey", lw=0.6))
     ax[k].margins(y=0.15)
     ax[k].set_title(c + ": отклонение доли от годового ритма и медленного уровня, п.п.", fontsize=10)
-savefig("fig03_spikes")
+savefig("fig03_spikes", "Рисунок 2.3 – Отклонения долей автомобилей и автозаправок от годового ритма; точками отмечены необычные месяцы")
 
 # %% [markdown]
 # **Выводы по 4.3.** Найдено 50 необычных значений из 1512 (3,3 %), 27 из них в ноябре–декабре: праздничный сезон каждый год проходит немного по-разному, и по месячным данным не сказать почему. Для 9 из 23 остальных объяснение нашлось в данных:
@@ -543,7 +562,7 @@ ax.scatter(sub.Ta, res, s=25)
 k = np.polyfit(sub.Ta, res, 1); xs = np.linspace(sub.Ta.min(), sub.Ta.max(), 10); ax.plot(xs, np.polyval(k, xs), color="C1")
 ax.set_xlabel("отклонение температуры от нормы, °C"); ax.set_ylabel("отклонение доли от обычного для месяца и года, п.п.")
 ax.set_title("Стройматериалы и сад весной: теплее нормы — покупают больше")
-savefig("fig04_weather_garden")
+savefig("fig04_weather_garden", "Рисунок 2.4 – Доля стройматериалов и сада в весенние месяцы и отклонение температуры от нормы")
 
 # %% [markdown]
 # **Выводы по 4.4.** На уровне всей страны погода влияет слабо.
@@ -588,7 +607,7 @@ cc = contrib[["сезон", "экономика", "тренд", "погода"]]
 cc.plot.barh(stacked=True, ax=ax, color=["#2E5A88", "#C8553D", "#9AA5B1", "#6A994E"])
 ax.invert_yaxis(); ax.set_xlabel("уникальный вклад в R² (насколько хуже модель без этой группы)")
 ax.set_title("Что сильнее всего определяет долю категории"); ax.legend(fontsize=8)
-savefig("fig05_contrib")
+savefig("fig05_contrib", "Рисунок 2.5 – Уникальный вклад групп причин в объяснение долей категорий")
 
 # %% [markdown]
 # **Прогноз.** Модели обучаются на январе 2015 – декабре 2023 года и проверяются на январе 2024 – октябре 2026 года. Базовое правило: доля как в том же месяце прошлого года. Метрика — средняя абсолютная ошибка (MAE) в процентных пунктах.
@@ -635,7 +654,7 @@ ax[0].plot(bb.date, bb.tone, "o-", ms=3); ax[0].axhline(0, color="k", lw=0.5); a
 for k in ["пандемия", "пошлины", "разборчивость покупателей"]:
     ax[1].plot(yearly.index, yearly[k], "o-", label=k)
 ax[1].set_title("Частота тем, слов на 1000"); ax[1].legend(fontsize=8)
-savefig("fig06_beige")
+savefig("fig06_beige", "Рисунок 2.6 – Тон обзоров Beige Book и частота тем по годам")
 
 # %% [markdown]
 # **Выводы по 4.6.** Тон обзоров самый низкий в 2020 году (минимум в апреле–мае) и в 2025 году. Он согласуется с индексом потребительских настроений: ρ = 0,27, p = 0,016 (79 выпусков); с безработицей связи нет (p = 0,459). По частоте слов видна смена тем: 2020 год — пандемия, 2018–2019 и 2025–2026 годы — пошлины (максимум 7,0 на 1000 слов в 2025 году). Слова о разборчивости покупателей (price-sensitive, selective, discount) в 2017–2019 годах почти не встречались, а в 2024–2026 годах — от 2,6 до 4,7 на 1000 слов.
@@ -646,11 +665,6 @@ savefig("fig06_beige")
 # %%
 wbp = wb.pivot_table(index="year", columns="indicator_id", values="value")
 print(wbp.round(2))
-fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-ax[0].plot(wbp.index, wbp["NE.CON.PRVT.PC.KD.ZG"], "o-", ms=3); ax[0].axhline(0, color="k", lw=0.5)
-ax[1].plot(wbp.index, wbp["FP.CPI.TOTL.ZG"], "o-", ms=3, color="C1")
-ax[0].set_title("Рост потребления домохозяйств на душу, %"); ax[1].set_title("Инфляция потребительских цен, %")
-savefig("fig07_macro_usa")
 
 # %% [markdown]
 # **Выводы по 4.7.** Годовые данные подтверждают масштаб потрясений: потребление на душу в США упало в 2020 году на 2,9 % и выросло в 2021-м на 8,6 %, инфляция достигла 8,0 % в 2022 году. Это фон для найденных переломов.
@@ -684,7 +698,7 @@ T = pd.DataFrame(TIMINGS); T.to_csv(BASE / "reports" / "timings.csv", index=Fals
 # 1. Перед анализом спроса убирать годовой ритм, иначе любой декабрь выглядит как изменение предпочтений.
 # 2. Для краткосрочного прогноза структуры расходов в спокойное время использовать правило «как в том же месяце прошлого года».
 # 3. Следить за экономическими показателями и тоном деловых обзоров, чтобы заметить смену режима: с февраля по апрель 2020 года доля ресторанов упала с 13,7 до 7,7 %.
-# 4. Отличать короткий всплеск от устойчивого сдвига: интернет-торговля после пандемии не вернулась, а всплески из-за цен на бензин или нехватки машин прошли за один-два месяца.
+# 4. Отличать короткий всплеск от устойчивого сдвига: интернет-торговля после пандемии не вернулась, а всплески из-за цен на бензин или нехватки машин прошли за один-два месяца. Объявленные заранее политические решения, например пошлины, могут вызвать покупки впрок и последующий провал, который не означает смены предпочтений.
 # 5. Погоду учитывать только для садового сезона весной.
 #
 # ## 7. Ограничения и внедрение
