@@ -338,6 +338,9 @@ bb[["date", "words", "tone", "neg_share"] + list(THEMES)].tail(4).round(3)
 
 # %%
 DB = PROC / "consumer_basket.duckdb"
+if "db" in globals():  # при повторном запуске ячейки закрываем прежнее подключение
+    try: db.close()
+    except Exception: pass
 if DB.exists(): DB.unlink()
 db = duckdb.connect(str(DB))
 dim_month = pd.DataFrame({"date": pd.date_range("2015-01-01", "2026-12-01", freq="MS")})
@@ -351,7 +354,7 @@ fact_text = bb.drop(columns=["text"]).copy()
 with timer("хранение", "запись таблиц в DuckDB"):
     for name, df in [("dim_month", dim_month), ("dim_category", dim_category), ("fact_retail", fact_retail), ("fact_econ", fact_econ),
                      ("fact_weather", fact_weather), ("fact_text", fact_text), ("fact_macro", wb)]:
-        db.register("tmp", df); db.execute(f"CREATE TABLE {name} AS SELECT * FROM tmp"); db.unregister("tmp")
+        db.register("tmp", df); db.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM tmp"); db.unregister("tmp")
 print(db.execute("SELECT table_name, estimated_size AS строк FROM duckdb_tables() ORDER BY 1").df())
 SQL = """
 WITH r AS (SELECT date, cat_code, sales_mln_usd, SUM(sales_mln_usd) OVER (PARTITION BY date) AS total FROM fact_retail)
