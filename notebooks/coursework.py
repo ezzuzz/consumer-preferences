@@ -402,7 +402,7 @@ fig, ax = plt.subplots(figsize=(10, 5.2))
 im = ax.imshow(dev.T.values, aspect="auto", cmap="RdBu_r", vmin=-2, vmax=2)
 ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS, fontsize=8)
 ax.set_xticks(range(12)); ax.set_xticklabels(["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"])
-plt.colorbar(im, label="отклонение доли от среднегодовой, п.п."); ax.set_title("Сезонный профиль корзины США, 2015–2019")
+plt.colorbar(im, label="отклонение доли от среднегодовой, п.п."); ax.set_title("Годовой ритм долей категорий, 2015–2019")
 savefig("fig01_season_heatmap", "Рисунок 2.1 – Годовой ритм: отклонение доли категории от её среднего уровня по месяцам, 2015–2019 гг.")
 
 # %% [markdown]
@@ -457,7 +457,7 @@ for c in ["Продукты (супермаркеты)", "Рестораны и 
 for (a, b), col in [(("2020-03-01", "2021-06-30"), "red"), (("2021-07-01", "2023-06-30"), "orange")]:
     ax.axvspan(pd.Timestamp(a), pd.Timestamp(b), color=col, alpha=0.12)
 ax.text(pd.Timestamp("2020-04-01"), ax.get_ylim()[1] * 0.97, "пандемия", fontsize=9); ax.text(pd.Timestamp("2021-09-01"), ax.get_ylim()[1] * 0.97, "высокая инфляция", fontsize=9)
-ax.set_ylabel("доля в расходах, % (скользящее среднее 3 мес.)"); ax.legend(fontsize=8); ax.set_title("Как менялась корзина в 2015–2026 годах")
+ax.set_ylabel("доля в расходах, % (скользящее среднее 3 мес.)"); ax.legend(fontsize=8); ax.set_title("Доли категорий в 2015–2026 годах")
 savefig("fig02_periods", "Рисунок 2.2 – Доли четырёх категорий в 2015–2026 гг. (скользящее среднее за 3 месяца)")
 
 # %% [markdown]
@@ -558,12 +558,16 @@ for c in ["Стройматериалы и сад", "Одежда и обувь"
 weather_season = pd.DataFrame(rows).round(3); weather_season
 
 # %%
-sub = calm[calm.m.isin([3, 4, 5])].copy()
-res = smf.ols("s ~ C(m) + C(y)", sub.rename(columns={"Стройматериалы и сад": "s"})).fit().resid
+# Частная регрессия: из доли и из температуры убираются месяц, год и осадки, как в модели выше,
+# поэтому наклон линии равен коэффициенту при температуре из таблицы weather_season (весна)
+sub = calm[calm.m.isin([3, 4, 5])].rename(columns={"Стройматериалы и сад": "s"})
+res_s = smf.ols("s ~ C(m) + C(y) + Pa", sub).fit().resid
+res_t = smf.ols("Ta ~ C(m) + C(y) + Pa", sub).fit().resid
+k = np.polyfit(res_t, res_s, 1); print(f"Наклон линии: {k[0]:+.3f} п.п. доли на 1 °C")
 fig, ax = plt.subplots(figsize=(7, 4.5))
-ax.scatter(sub.Ta, res, s=25)
-k = np.polyfit(sub.Ta, res, 1); xs = np.linspace(sub.Ta.min(), sub.Ta.max(), 10); ax.plot(xs, np.polyval(k, xs), color="C1")
-ax.set_xlabel("отклонение температуры от нормы, °C"); ax.set_ylabel("отклонение доли от обычного для месяца и года, п.п.")
+ax.scatter(res_t, res_s, s=25)
+xs = np.linspace(res_t.min(), res_t.max(), 10); ax.plot(xs, np.polyval(k, xs), color="C1")
+ax.set_xlabel("отклонение температуры от нормы, °C (за вычетом обычного для месяца и года)"); ax.set_ylabel("отклонение доли от обычного для месяца и года, п.п.")
 ax.set_title("Стройматериалы и сад весной: теплее нормы — покупают больше")
 savefig("fig04_weather_garden", "Рисунок 2.4 – Доля стройматериалов и сада в весенние месяцы и отклонение температуры от нормы")
 
